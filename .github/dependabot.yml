@@ -7,6 +7,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # By a week after it's out, a hijacked version has mostly been found. Security
+    # fixes don't wait.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "github-actions"
     commit-message:
@@ -15,3 +19,5 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
