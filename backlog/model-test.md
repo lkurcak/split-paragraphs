@@ -9,16 +9,16 @@ checking for `None`. No other test calls `next_back`, not even through `rev()`. 
 tests and 3 doctests. This was tried on a copy on 21 Dec, changing
 `let line = self.lines.next_back()?;` alone.
 
-A test that catches this would also guard the unsafe span and
-[its replacement](safe-span.md). It needs three parts:
+A test that catches this would also guard [the safe slice](safe-span.md), whichever of the two
+goes in first: both versions pass it. It needs three parts:
 
 - A model built from byte ranges: cut lines the way `str::lines` does, then take each run of
   lines that hold a non-whitespace character (`char::is_whitespace`) from the start of its
   first line to the end of its last line, sliced from the input.
-- Every string of up to 7 pieces over `a`, space, `\n`, `\r`, `\r\n`, U+2028 and `é`: 445,817
-  strings.
-- For each string, every mix of `next` and `next_back`, running one call past the last
-  paragraph and comparing with the model, then `None` from both ends: 1,784,218 sequences.
+- Every string of up to 7 pieces over `a`, space, `\n`, `\r`, `\r\n`, U+2028 and `é`: 850,136
+  strings, counting `\r` then `\n` and `\r\n` as one.
+- For each string, every mix of `next` and `next_back` up to the last paragraph, comparing with
+  the model, then `None` from both ends, in either order: 1,770,098 mixes.
   Also check that each paragraph points into the input (it's a slice, not a copy).
 
 ```rust
@@ -54,7 +54,7 @@ fn model(text: &str) -> Vec<&str> {
 }
 ```
 
-A version of this test took 1.8 s in a debug build. The crate as it stands passed it, and the
-version with the `next_back` change above failed it right away. Add it next to the existing
+A version of this test took 3.3 s in a debug build on 27 Dec. The crate as it stands passed it,
+and the version with the `next_back` change above failed it right away. Add it next to the existing
 tests rather than replacing them: `line4` and `TEXT` cover each Unicode whitespace character,
 and a small alphabet can't include them all.
